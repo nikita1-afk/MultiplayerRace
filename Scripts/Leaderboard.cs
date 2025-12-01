@@ -1,0 +1,78 @@
+using UnityEngine;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+
+struct PlayerStats
+{
+    public string name;
+    public int position;
+    public float time;
+
+    public PlayerStats(string n,int p, float t)
+    {
+        name = n;
+        position = p;
+        time = t;
+    }
+}
+
+public class Leaderboard
+{
+    static Dictionary<int ,PlayerStats> lb = new Dictionary<int, PlayerStats>();
+    static int carreg = -1;
+    public static int Carreg(string name)
+    {
+        carreg++;
+        lb.Add(carreg,new PlayerStats(name,0, 0));
+        return carreg;
+    }
+
+    public static void SetPosition(int rego, int lap, int cp, float time)
+    {
+        int position = lap * 1000 + cp;
+        lb[rego] = new PlayerStats(lb[rego].name, position, time);
+    }
+
+    public static string GetPosition(int rego)
+    {
+        int index = 0;
+        foreach(KeyValuePair<int, PlayerStats> pos in lb.OrderByDescending(key => key.Value.position).ThenBy(key => key.Value.time))
+        {
+            index++;
+            if(pos.Key == rego)
+            {
+                switch (index)
+                {
+                    case 1: 
+                        return "First";
+                        
+                    case 2: 
+                        return "Second";
+                        
+                    case 3: 
+                        return "Third";
+                    
+                    case 4: 
+                        return "Fourth";
+                
+
+                }
+            }
+        }
+        return "Unknown";
+    }
+
+    public static List<string> GetPlaces()
+    {
+        List<string> places = new List<string>();
+        foreach(KeyValuePair<int, PlayerStats> pos in lb.OrderByDescending(key => key.Value.position).ThenBy(key => key.Value.time))
+        {
+            places.Add(pos.Value.name);
+            Debug.Log(pos.Value.name);
+        }
+
+        return places;
+
+    }
+}
